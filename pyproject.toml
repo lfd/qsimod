@@ -14,6 +14,7 @@ keywords = ["quantum-simulation", "model-driven-engineering", "metamodel", "hami
 dependencies = [
   "jax>=0.4.30",
   "jaxlib>=0.4.30",
+  "juliacall>=0.9.37",
   "numpy>=1.26",
   "pandas>=2.0",
   # The solver backend (SLSQP); imported only by qsimod/solving/backends/scipy_nlp.py.
@@ -36,7 +37,9 @@ docs = [
 
 # uv dependency groups, each a self-reference to the extra of the same name.
 [dependency-groups]
-dev = ["qsimod[dev]"]
+dev = [
+    "qsimod[dev]",
+]
 docs = ["qsimod[docs]"]
 
 [tool.hatch.build.targets.wheel]

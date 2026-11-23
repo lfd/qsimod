@@ -18,6 +18,7 @@ site/
 .cache/
 .pytest_cache/
 .ruff_cache/
+qsimod/realise/tensor_networks/TimeEvoTN/.CondaPkg/
 
 # Paper References
 docs/references/
