@@ -1,7 +1,4 @@
 from juliacall import Main as jl
-from pathlib import Path
-
-import juliapkg
 
 from qsimod.parameters import ParameterSet
 from qsimod.pauli import PauliSum
@@ -17,7 +14,7 @@ __all__ = [
     "run_TEBD"
 ]
 
-jl.include(str(Path(__file__).parent/"time_evolution.jl"))
+jl.seval("using TimeEvoTN")
 
 ALGEBRA_SITETYPE_MAPPING = {
     Algebra.SPIN_HALF: "S=1/2",

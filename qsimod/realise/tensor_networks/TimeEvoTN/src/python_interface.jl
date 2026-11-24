@@ -1,23 +1,106 @@
-using ITensors, ITensorMPS
 using PythonCall
 
-struct MeasurementObserver <: AbstractObserver
-    H::MPO
-    dt::Float64
-    measurementFunction::Function
-    measurements::Vector{Vector{Float64}}
+export run_TDVP, run_TEBD, TDVP_subspace_expansion
+
+"""Compute the time evolution of a quantum system using the time-dependent variational principle (TDVP) algorithm. 
+    
+    Arguments:
+    - system_args: A dictionary containing the system parameters, including the Hamiltonian and initial state.
+    - simulation_args: A dictionary containing the simulation parameters, including the time step, total time, and cutoff.
+    - measure_time: A boolean indicating whether to measure the execution time of the simulation (default: false).
+    
+    Returns:
+    - measurements: A vector of measurement results at each time step.
+
+    Example for system_args:
+    system_args = Dict(
+        "sitetypes" => Dict(
+            "sitetype" => "S=1/2",
+            "dim" => nothing # maximal number of particles per site +1 (e.g bosons)
+        ),
+        "N" => 6,
+        "hamiltonian" => [[0.5, "S+", 1, "S-", 2], [0.5, "S+", 2, "S-", 1], [0.5, "Sz", 1, "Sz", 2]], # hamiltonian as operator sum
+        "initial_state" => [0,1,0,1,0,1] # single states can also be string like "up" or "down" for spin-1/2, or "L1", "L2", ... for Rydberg sites
+    )
+    
+    Example for simulation_args:
+    simulation_args = Dict(
+        "observable" => [[1.0, "X", 1]],
+        "locality" => 2, # number of sites to update at once in TDVP (1 or 2)
+        "time_step" => 0.05,
+        "ttotal" => 2,
+        "cutoff" => 1e-8
+    )
+"""
+function run_TDVP(system_args, simulation_args; measure_time=false)
+    locality = simulation_args["locality"]
+    tau = simulation_args["time_step"]
+    ttotal = simulation_args["ttotal"]
+    cutoff = simulation_args["cutoff"]
+
+    sites, H, psi = create_system(system_args)
+    measureFunction = create_observable(simulation_args["observable"], sites)
+    time_evolution = () -> TDVP(H, psi, measureFunction, tau, ttotal, cutoff, locality=locality)
+
+    if measure_time
+        @time measurements = time_evolution()
+    else
+        measurements = time_evolution()
+    end
+
+    return measurements
 end
- 
-function ITensorMPS.measure!(o::MeasurementObserver; kwargs...)
-    kw = Dict(kwargs)
-    state = kw[:state]
 
-    measurement = o.measurementFunction(state)
-    push!(o.measurements, measurement)
-    return nothing
+"""Compute the time evolution of a quantum system using the time-dependent variational principle (TDVP) algorithm with subspace expansion. 
+
+    The description of the arguments and return value is the same as for `run_TDVP`.
+"""
+function run_TDVP_with_subspace_expansion(system_args, simulation_args; measure_time=false)
+    locality = simulation_args["locality"]
+    tau = simulation_args["time_step"]
+    ttotal = simulation_args["ttotal"]
+    cutoff = simulation_args["cutoff"]
+
+    sites, H, psi = create_system(system_args)
+    measureFunction = create_observable(simulation_args["observable"], sites)
+    time_evolution = () -> TDVP_subspace_expansion(H, psi, measureFunction, tau, ttotal, cutoff, locality=locality)
+    
+    if measure_time
+        @time measurements = time_evolution()
+    else
+        measurements = time_evolution()
+    end
+    
+    return measurements
 end
 
+"""Compute the time evolution of a quantum system using the time-evolving block decimation (TEBD) algorithm. 
 
+    The description of the arguments and return value is the same as for `run_TDVP`.
+    In this case is the `hamiltonian` argument in `system_args` a list of lists of operator sums, which are applied 
+    in a trotteriesed way sequentially in TEBD. 
+"""
+function run_TEBD(system_args, simulation_args; measure_time=false)
+    tau = simulation_args["time_step"]
+    ttotal = simulation_args["ttotal"]
+    cutoff = simulation_args["cutoff"]
+
+    sites, trotterisedOps, psi = create_trotterised_system(system_args, tau)
+    measureFunction = create_observable(simulation_args["observable"], sites)
+    time_evolution = () -> TEBD(trotterisedOps, psi, tau, ttotal, measureFunction, cutoff)
+    
+    if measure_time
+        @time measurements = time_evolution()
+    else
+        measurements = time_evolution()
+    end
+
+    return measurements
+end
+
+#=
+Helper Functions
+=#
 function create_sites(system_args)
     sitetypes = system_args["sitetypes"]
     algebra = sitetypes["sitetype"]

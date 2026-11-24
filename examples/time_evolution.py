@@ -28,7 +28,7 @@ from numpy.typing import NDArray
 
 from examples import Report
 from qsimod.artifact import HamiltonianModel, as_hamiltonian
-from qsimod.realise import HilbertSpace, build_operator, evolve_state, expectation
+from qsimod.realise import HilbertSpace
 from qsimod.symbolic import spin_z, word
 from qsimod.transformations.trotterisation import derived_layers_of, product_formula_from
 from qsimod.usecases.heisenberg import ParameterNames as P
