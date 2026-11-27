@@ -115,11 +115,11 @@ def _fermion_matrix(symbol: OpSymbol) -> Array:
 def _spin_half_matrix(symbol: OpSymbol) -> Array:
     """The spin-1/2 operators, with ``S^z = Z/2``, in the occupation-ordered basis."""
     if symbol is OpSymbol.SPIN_Z:
-        return jnp.diag(jnp.asarray([-0.5, 0.5], dtype=COMPLEX_DTYPE))
+        return jnp.diag(jnp.asarray([0.5, -0.5], dtype=COMPLEX_DTYPE))
     if symbol is OpSymbol.SPIN_PLUS:
-        return jnp.asarray([[0.0, 0.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
-    if symbol is OpSymbol.SPIN_MINUS:
         return jnp.asarray([[0.0, 1.0], [0.0, 0.0]], dtype=COMPLEX_DTYPE)
+    if symbol is OpSymbol.SPIN_MINUS:
+        return jnp.asarray([[0.0, 0.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
     msg = f"{symbol.value} is not a spin-1/2 operator"
     raise ValueError(msg)
 
@@ -129,13 +129,13 @@ def _qubit_matrix(symbol: OpSymbol) -> Array:
     if symbol is OpSymbol.PAULI_X:
         return jnp.asarray([[0.0, 1.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
     if symbol is OpSymbol.PAULI_Y:
-        return jnp.asarray([[0.0, 1.0j], [-1.0j, 0.0]], dtype=COMPLEX_DTYPE)
+        return jnp.asarray([[0.0, -1.0j], [1.0j, 0.0]], dtype=COMPLEX_DTYPE)
     if symbol is OpSymbol.PAULI_Z:
-        return jnp.diag(jnp.asarray([-1.0, 1.0], dtype=COMPLEX_DTYPE))
+        return jnp.diag(jnp.asarray([1.0, -1.0], dtype=COMPLEX_DTYPE))
     if symbol is OpSymbol.SIGMA_PLUS:
-        return jnp.asarray([[0.0, 0.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
-    if symbol is OpSymbol.SIGMA_MINUS:
         return jnp.asarray([[0.0, 1.0], [0.0, 0.0]], dtype=COMPLEX_DTYPE)
+    if symbol is OpSymbol.SIGMA_MINUS:
+        return jnp.asarray([[0.0, 0.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
     if symbol is OpSymbol.NUMBER:
         return jnp.diag(jnp.asarray([0.0, 1.0], dtype=COMPLEX_DTYPE))
     if symbol is OpSymbol.PARITY:
