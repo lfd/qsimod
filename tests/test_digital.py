@@ -75,6 +75,7 @@ from tests.conftest import (
     REFERENCE_TIME,
     bosonic_space,
     forward_map,
+    ignore_certain_paths_during_file_scan,
     qubit_model,
     window_point,
 )
@@ -743,7 +744,7 @@ def _package_files() -> list[Path]:
 def test_no_vendor_sdk_is_imported() -> None:
     """No package module imports a vendor SDK."""
     offenders: list[str] = []
-    for source in _package_files():
+    for source in ignore_certain_paths_during_file_scan(_package_files()):
         tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
         for node in ast.walk(tree):
             names: list[str] = []

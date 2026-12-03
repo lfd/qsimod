@@ -46,6 +46,7 @@ from tests.conftest import (
     WINDOW_INTERACTION,
     WINDOW_MASS,
     forward_map,
+    ignore_certain_paths_during_file_scan,
     window_point,
 )
 
@@ -481,7 +482,7 @@ def test_the_solver_layer_is_the_only_place_scipy_appears() -> None:
     root = Path(__file__).resolve().parent.parent / "qsimod"
     importers = {
         source.relative_to(root).as_posix()
-        for source in root.rglob("*.py")
+        for source in ignore_certain_paths_during_file_scan(root.rglob("*.py"))
         if "scipy" in _imported_modules(source)
         or any(name.startswith("scipy.") for name in _imported_modules(source))
     }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from pathlib import Path
 
 import pytest
 
@@ -102,3 +103,14 @@ def forward_map(knobs: Mapping[str, float]) -> dict[str, float]:
     )
     assert classification.elimination is not None
     return relation.evaluate_closed_form(classification.elimination, dict(knobs))
+
+# Ignore the julia packages subdirectory during file scans
+IGNORED_DIRS = ["./qsimod/realise/tensor_networks/TimeEvoTN/.CondaPkg/"]
+
+def ignore_certain_paths_during_file_scan(files: List) -> List:
+    """Filter the given file paths to ignore those in the IGNORED_DIRS list."""
+    excluded = [Path(f).resolve() for f in IGNORED_DIRS]
+    return [
+        p for p in files
+        if not any(Path(p).resolve().is_relative_to(f) for f in excluded)
+    ]
