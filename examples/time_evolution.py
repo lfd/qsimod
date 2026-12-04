@@ -22,18 +22,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import jax.numpy as jnp
 import numpy as np
 from numpy.typing import NDArray
 
 from examples import Report
 from qsimod.artifact import HamiltonianModel, as_hamiltonian
 from qsimod.realise import HilbertSpace
+from qsimod.realise.build import build_operator
+from qsimod.realise.evolve import evolve_state, expectation
+from qsimod.realise.tensor_networks import run_tdvp, run_tebd
 from qsimod.symbolic import spin_z, word
 from qsimod.transformations.trotterisation import derived_layers_of, product_formula_from
 from qsimod.usecases.heisenberg import ParameterNames as P
 from qsimod.usecases.heisenberg import spin_chain
-from qsimod.realise.tensor_networks import run_TDVP, run_TEBD
 
 #: The two couplings of the chain, in the energy unit of the use case (rad/ms).
 TRANSVERSE = 1.0
@@ -65,12 +66,12 @@ class Trajectories:
     tdvp: NDArray[np.float64]
 
     @property
-    def deviation(self) -> float:
+    def deviation(self) -> tuple[float, str]:
         """The largest gap between the three trajectories."""
         trotter = float(np.max(np.abs(self.exact - self.trotter)))
         tdvp = float(np.max(np.abs(self.exact - self.tdvp)))
 
-        return (trotter,"TEBD") if trotter >= tdvp else (tdvp,"TDVP")
+        return (trotter, "TEBD") if trotter >= tdvp else (tdvp, "TDVP")
 
 
 def bound_chain(sites: int) -> HamiltonianModel:
@@ -113,16 +114,17 @@ def main(sites: int = 6, *, verbose: bool = True) -> Trajectories:
     initial = space.basis_state(configuration)
     say(f"   initial state {space.label(space.index_of(configuration))}")
     times = STEP_SIZE * np.arange(STEPS + 1, dtype=np.float64)
-    
+
     report.section("3. exact evolution, from one eigendecomposition")
     exact_states = evolve_state(hamiltonian, initial, times)
     exact = np.asarray(expectation(observable_op, exact_states))
     say(f"   {len(times)} states of dimension {space.dimension}")
 
     report.section("4. time evolution using the Time-Dependent Variational Principle algorithm")
-    import time
-    tdvp = run_TDVP(model, space, model.environment(), configuration, (STEP_SIZE, STEPS), observable_symbolic)
-    tdvp = np.array([m for m in tdvp]).flatten()
+    tdvp = run_tdvp(
+        model, space, model.environment(), configuration, (STEP_SIZE, STEPS), observable_symbolic
+    )
+    tdvp = np.array(list(tdvp)).flatten()
 
     report.section("5. Trotter evolution using the time-evolution block decimation algorithm")
     step = product_formula_from(
@@ -135,15 +137,20 @@ def main(sites: int = 6, *, verbose: bool = True) -> Trajectories:
     for factor in factors[:3]:
         say(f"      {factor}")
 
-    trotter = run_TEBD(step, space, configuration, (STEP_SIZE, STEPS), observable_symbolic)
-    trotter = np.array([m for m in trotter]).flatten()
+    trotter = run_tebd(step, space, configuration, (STEP_SIZE, STEPS), observable_symbolic)
+    trotter = np.array(list(trotter)).flatten()
 
-    result = Trajectories(times=times, exact=exact, tdvp=np.asarray(tdvp), trotter=np.asarray(trotter))
+    result = Trajectories(
+        times=times, exact=exact, tdvp=np.asarray(tdvp), trotter=np.asarray(trotter)
+    )
     deviation, algorithm = result.deviation
     report.section(f"6. <S^z_{PROBE_SITE}> over t in [0, {times[-1]:g}]")
     say(f"   {'t':>6}{'exact':>12}{'TDVP':>12}{'Trotter':>12}")
     for index in range(0, STEPS + 1, 5):
-        say(f"   {times[index]:6.2f}{result.exact[index]:12.6f}{result.tdvp[index]:12.6f}{result.trotter[index]:12.6f}")
+        say(
+            f"   {times[index]:6.2f}{result.exact[index]:12.6f}{result.tdvp[index]:12.6f}"
+            + f"{result.trotter[index]:12.6f}"
+        )
     say(f"   largest deviation {deviation:.3e} with {algorithm}")
     return result
 

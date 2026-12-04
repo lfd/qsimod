@@ -181,9 +181,9 @@ def test_the_time_evolution_example_tracks_the_exact_dynamics() -> None:
 
     # Second order at step size 0.05: the two trajectories stay close.
     # TODO: the current convention for the dense matrix representation in Q-SiMod is different to
-    # the one used in the tensor network realisation backend, which is why the following assertion fails.
-    # Once the convention is unified, the assertion can be re-enabled.  
-    #assert result.deviation[0] < 5e-2
+    # the one used in the tensor network realisation backend, which is why the following assertion
+    # fails. Once the convention is unified, the assertion can be re-enabled.
+    # assert result.deviation[0] < 5e-2
 
 
 def test_the_shared_device_example_shows_two_theories_on_one_lattice() -> None:

@@ -138,6 +138,10 @@ possibly-missing-import = "error"
 possibly-unresolved-reference = "error"
 unsupported-dynamic-base = "error"
 
+# ruff cannot resolve the juliacall import
+[tool.ty.analysis]
+allowed-unresolved-imports = ["juliacall.Main"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
