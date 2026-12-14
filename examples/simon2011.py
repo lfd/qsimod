@@ -244,9 +244,9 @@ class Bench:
                 configuration[bond] += 1
                 configuration[bond + 1] -= 1
             manifold.append(space.index_of(tuple(configuration)))
-            # A dipole is a spin down; a spin-1/2 basis index is 0 down, 1 up.
+            # A dipole is a spin down; a spin-1/2 basis index is 0 up, 1 down.
             constrained.append(
-                spin_space.index_of(tuple(0 if bond in occupied else 1 for bond in range(bonds)))
+                spin_space.index_of(tuple(1 if bond in occupied else 0 for bond in range(bonds)))
             )
         return cls(sites, space, tuple(manifold), spin_space, tuple(constrained))
 

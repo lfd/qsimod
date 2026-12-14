@@ -3,12 +3,13 @@
 Jordan-Wigner convention: a fermionic ladder operator at Jordan-Wigner position ``p`` is
 realised as
 
-``psi_l = (-1)**p * (prod_{q < p} P_q) * sigma^-_l``,   ``P = diag(+1, -1) = 1 - 2n``,
+``psi_l = (-1)**p * (prod_{q < p} P_q) * sigma^+_l``,   ``P = diag(+1, -1) = 1 - 2n = Z``,
 
 that is, the Jordan-Wigner transformation with alternating signs, under which
-``psi_l psi_{l+1} -> + sigma^-_{2l} sigma^-_{2l+2}``.  The parity string runs over the fermionic
-sites with a strictly smaller Jordan-Wigner position.  The anticommutation relations are carried
-entirely by the explicit parity strings, and each term is assembled as a single tensor product.
+``psi_l psi_{l+1} -> + sigma^+_{2l} sigma^+_{2l+2}``. The annihilator is ``sigma^+`` because
+``n = (1 - Z)/2``.  The parity string runs over the fermionic sites with a strictly smaller
+Jordan-Wigner position. The anticommutation relations are carried entirely by the explicit parity
+strings, and each term is assembled as a single tensor product.
 """
 
 from __future__ import annotations

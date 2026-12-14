@@ -64,6 +64,7 @@ from qsimod.symbolic import (
     annihilate,
     create,
     number,
+    parity,
     pauli_x,
     pauli_y,
     pauli_z,
@@ -300,14 +301,15 @@ def test_the_pauli_triple_is_right_handed_in_both_implementations() -> None:
 
 
 def test_the_occupation_conventions_agree_across_the_two_implementations() -> None:
-    """``n = (Z+1)/2`` and ``sigma^+ = |1><0|``, in both the symbolic and Pauli paths."""
+    """``n = (1-Z)/2`` and ``sigma^+ = |0><1|``, in both the symbolic and Pauli paths."""
     structure = matter_gauge_structure(2, Algebra.QUBIT, Algebra.QUBIT, name="three qubits")
     space = HilbertSpace.of(structure)
     for symbolic in (
         word(1.0, number(0)),
+        word(1.0, parity(0)),
         word(1.0, sigma_plus(0)),
         word(1.0, sigma_minus(2)),
-        word(1.0, sigma_minus(0), sigma_plus(1), sigma_minus(2)).plus_adjoint(),
+        word(1.0, sigma_plus(0), sigma_plus(1), sigma_plus(2)).plus_adjoint(),
     ):
         direct = build_operator(symbolic, space, {})
         expanded = build_pauli_sum(
@@ -507,7 +509,7 @@ def test_the_sector_projector_keeps_the_canonical_state() -> None:
     space = HilbertSpace.of(structure)
     constraints = gauss_operators(matter_sites, field=ElectricField.QUBIT)
     projector = sector_projector(constraints, space, {})
-    canonical = space.basis_state(canonical_state_configuration(matter_sites))
+    canonical = space.basis_state(canonical_state_configuration(matter_sites, Algebra.QUBIT))
     assert float(jnp.vdot(canonical, projector @ canonical).real) == pytest.approx(1.0)
 
     # Boundary targets of zero empty the sector.
@@ -740,7 +742,7 @@ def test_the_staggered_boundary_generators_take_their_particle_hole_image(
     assert all(target == 0.0 for target in targets[1:-1])
 
     # Particle-hole image of the canonical state.
-    configuration = list(canonical_state_configuration(matter_sites))
+    configuration = list(canonical_state_configuration(matter_sites, Algebra.SPIN_HALF))
     for site in range(1, matter_sites, 2):
         configuration[2 * site] = 1 - configuration[2 * site]
     for link in range(0, matter_sites - 1, 2):
@@ -838,7 +840,7 @@ def test_the_normal_form_carries_the_algebra_of_each_site() -> None:
     assert equivalent(
         word(1, annihilate(1), annihilate(0)), word(-1, annihilate(0), annihilate(1)), algebra_at
     )
-    assert equivalent(word(1, sigma_plus(2), sigma_minus(2)), word(1, number(2)), algebra_at)
+    assert equivalent(word(1, sigma_minus(2), sigma_plus(2)), word(1, number(2)), algebra_at)
     assert equivalent(
         word(m, spin_plus(3), spin_minus(3)),
         word(m / 2) + word(m, spin_z(3)),

@@ -51,9 +51,9 @@ class OpSymbol(Enum):
     ANNIHILATE = "annihilate"
     """The annihilation operator, fermionic or bosonic according to the algebra of the site."""
     NUMBER = "number"
-    """The occupation number.  On a qubit it is ``(sigma^z + 1) / 2``."""
+    """The occupation number.  On a qubit it is ``(1 - sigma^z) / 2``."""
     PARITY = "parity"
-    """``1 - 2n``, the fermionic parity of a two-level site, ``-Z`` on a qubit.  It is the factor
+    """``1 - 2n``, the fermionic parity of a two-level site, ``Z`` on a qubit.  It is the factor
     of a Jordan-Wigner string; as a single operator, a string of length ``L`` is one word of
     ``L`` factors rather than ``2**L`` words."""
     SPIN_Z = "spin-z"
@@ -66,9 +66,9 @@ class OpSymbol(Enum):
     PAULI_Y = "pauli-y"
     PAULI_Z = "pauli-z"
     SIGMA_PLUS = "sigma-plus"
-    """``sigma^+ = |n=1><n=0| = (X + iY)/2``."""
+    """``sigma^+ = |n=0><n=1| = (X + iY)/2``."""
     SIGMA_MINUS = "sigma-minus"
-    """``sigma^- = |n=0><n=1| = (X - iY)/2``."""
+    """``sigma^- = |n=1><n=0| = (X - iY)/2``."""
     LINK_U = "link-U"
     """The compact U(1) link operator of the Kogut-Susskind Hamiltonian."""
     LINK_U_DAGGER = "link-U-dagger"

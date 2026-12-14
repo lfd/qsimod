@@ -29,6 +29,7 @@ from qsimod.realise import (
 from qsimod.solving import SolveStatus
 from qsimod.solving.backends.integer import minimal_resource_setting
 from qsimod.solving.stepcount import STEPS_SYMBOL, minimal_steps, resource_candidates
+from qsimod.structure import Algebra
 from qsimod.transformations import interleaved_layers_of
 from qsimod.trotter import ProductFormulaModel, SpectralNormEstimator, as_product_formula
 from qsimod.usecases.schwinger import (
@@ -164,7 +165,7 @@ def _report_gauge_invariance(
         build_operator(constraint.operator, space, environment)
         for constraint in qubits.constraint_operators
     ]
-    initial = space.basis_state(canonical_state_configuration(matter_sites))
+    initial = space.basis_state(canonical_state_configuration(matter_sites, Algebra.QUBIT))
     evolved = product_formula.apply_to_state(initial)
     before = float(gauss_violation(constraints, initial))
     after = float(gauss_violation(constraints, evolved))

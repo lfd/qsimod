@@ -8,7 +8,9 @@ Conventions: the link operator ``U ~ S^+`` raises the electric field, which fixe
 sign of the two ``E`` in the Gauss generator ``G_l``; the charge enters ``G_l`` with the
 coefficient ``e``, and the factor one half belongs to the constant alone; on an open chain the
 boundary generators omit one link, take values in ``{-1/2, +1/2, +3/2}``, and the declared
-background is ``+1/2``, the sector of the canonical state ``|1 0 1 0 1 ...>``.
+background is ``+1/2``, the sector of the canonical state: every matter site occupied and
+every link at ``E = -1/2``
+([`canonical_state_configuration`][qsimod.models.gauge.canonical_state_configuration]).
 """
 
 from __future__ import annotations
@@ -340,9 +342,35 @@ def local_occupation_subspace(
     )
 
 
-def canonical_state_configuration(matter_sites: int) -> tuple[int, ...]:
-    """The occupation pattern ``|1 0 1 0 1 ...>``: matter sites occupied, gauge links empty."""
-    return tuple(1 if site % 2 == 0 else 0 for site in range(2 * matter_sites - 1))
+def canonical_state_configuration(
+    matter_sites: int, gauge_algebra: Algebra = Algebra.BOSON
+) -> tuple[int, ...]:
+    """The basis configuration of the canonical state, in site order.
+
+    Every matter site is occupied and every link carries the electric field ``E = -1/2``.  The
+    basis index of that link state depends on the algebra of the link: an empty bosonic link,
+    ``(n - 1)/2 = -1/2``, has index 0 and gives ``|1 0 1 0 1 ...>``, whereas a spin-1/2 or
+    qubit link is ``down``, which has index 1 and gives ``|1 1 1 1 1 ...>``.
+
+    Args:
+        matter_sites: the chain length ``N``.
+        gauge_algebra: the algebra of the links of the space the configuration indexes.
+
+    Returns:
+        One basis index per register position.
+
+    Raises:
+        ValueError: if the links have no two-valued electric field in that algebra.
+
+    """
+    if gauge_algebra is Algebra.BOSON:
+        link = 0
+    elif gauge_algebra in {Algebra.SPIN_HALF, Algebra.QUBIT}:
+        link = 1
+    else:
+        msg = f"the canonical state is not defined for links of algebra {gauge_algebra}"
+        raise ValueError(msg)
+    return tuple(1 if site % 2 == 0 else link for site in range(2 * matter_sites - 1))
 
 
 def matter_occupation_observable(matter_sites: int) -> OperatorSum:

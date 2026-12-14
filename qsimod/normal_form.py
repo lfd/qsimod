@@ -80,12 +80,12 @@ _TWO_LEVEL_PRODUCTS: dict[Algebra, dict[tuple[OpSymbol, OpSymbol], _Local]] = {
 }
 
 #: Non-canonical qubit operators in the Pauli basis: ``sigma^+ = (X + iY)/2``,
-#: ``sigma^- = (X - iY)/2``, ``n = (1 + Z)/2`` (``Z = 2n - 1`` in the occupation basis).
+#: ``sigma^- = (X - iY)/2``, ``n = (1 + Z)/2`` (``Z = 1 - 2n`` in the occupation basis).
 _QUBIT_BASIS: dict[OpSymbol, _Local] = {
     OpSymbol.SIGMA_PLUS: {OpSymbol.PAULI_X: 0.5, OpSymbol.PAULI_Y: 0.5j},
     OpSymbol.SIGMA_MINUS: {OpSymbol.PAULI_X: 0.5, OpSymbol.PAULI_Y: -0.5j},
-    OpSymbol.NUMBER: {None: 0.5, OpSymbol.PAULI_Z: 0.5},
-    OpSymbol.PARITY: {OpSymbol.PAULI_Z: -1},
+    OpSymbol.NUMBER: {None: 0.5, OpSymbol.PAULI_Z: -0.5},
+    OpSymbol.PARITY: {OpSymbol.PAULI_Z: 1},
 }
 
 #: The non-canonical fermionic operator: the parity ``P = 1 - 2n``.

@@ -108,18 +108,18 @@ REFERENCE_TABLE = {
 
 
 def test_the_pauli_expansion_of_the_coupling_is_the_pinned_one() -> None:
-    """The coupling expands to ``(1/4)(XXX + XYY - YXY + YYX)``."""
+    """The coupling expands to ``(1/4)(XXX - XYY - YXY - YYX)``."""
     structure = matter_gauge_structure(2, Algebra.QUBIT, Algebra.QUBIT, name="three qubits")
-    coupling = word(1.0, sigma_minus(0), sigma_plus(1), sigma_minus(2)).plus_adjoint()
+    coupling = word(1.0, sigma_plus(0), sigma_plus(1), sigma_plus(2)).plus_adjoint()
     pauli = pauli_sum_from_operator(coupling, {}, structure, "coupling")
     assert len(pauli) == 4
     rendered = {str(string): pauli.terms[string].real for string in pauli.strings}
     assert rendered == pytest.approx(
         {
             "X0 X1 X2": 0.25,
-            "X0 Y1 Y2": 0.25,
+            "X0 Y1 Y2": -0.25,
             "Y0 X1 Y2": -0.25,
-            "Y0 Y1 X2": 0.25,
+            "Y0 Y1 X2": -0.25,
         }
     )
     assert all(abs(value.imag) < TOLERANCE for value in pauli.terms.values())
@@ -128,7 +128,7 @@ def test_the_pauli_expansion_of_the_coupling_is_the_pinned_one() -> None:
 def test_the_four_strings_mutually_commute_and_factorise_exactly() -> None:
     """The four coupling strings mutually commute and ``exp(-i theta Sigma)`` factorises."""
     structure = matter_gauge_structure(2, Algebra.QUBIT, Algebra.QUBIT, name="three qubits")
-    coupling = word(1.0, sigma_minus(0), sigma_plus(1), sigma_minus(2)).plus_adjoint()
+    coupling = word(1.0, sigma_plus(0), sigma_plus(1), sigma_plus(2)).plus_adjoint()
     pauli = pauli_sum_from_operator(coupling, {}, structure, "coupling")
     assert pauli.internally_commuting()
     strings = pauli.strings
@@ -189,10 +189,11 @@ def _mixed_convention_model(
     hamiltonian = OperatorSum()
     for link in range(matter_sites - 1):
         left, middle, right = 2 * link, 2 * link + 1, 2 * link + 2
-        first = sigma_plus(left) if hopping else sigma_minus(left)
+        # A matter site is annihilated by sigma^+, since n = (1 - Z)/2.
+        first = sigma_minus(left) if hopping else sigma_plus(left)
         centre = sigma_minus(middle) if (alternating_link and link % 2 == 1) else sigma_plus(middle)
         hamiltonian = (
-            hamiltonian + word(coupling / 2, first, centre, sigma_minus(right)).plus_adjoint()
+            hamiltonian + word(coupling / 2, first, centre, sigma_plus(right)).plus_adjoint()
         )
     for site in range(matter_sites):
         factor = (-1) ** site if hopping else 1
@@ -342,7 +343,7 @@ def test_gauge_invariance_is_exact_digitally_and_drifts_analogue(order: int, ste
         build_operator(constraint.operator, space, environment)
         for constraint in model.constraint_operators
     ]
-    initial = space.basis_state(canonical_state_configuration(matter_sites))
+    initial = space.basis_state(canonical_state_configuration(matter_sites, Algebra.QUBIT))
     assert float(gauss_violation(generators, initial)) == pytest.approx(0.5, abs=1e-12)
 
     product_formula = as_product_formula(
@@ -508,7 +509,7 @@ def _charge_conserving_model(matter_sites: int) -> HamiltonianModel:
         hamiltonian = (
             hamiltonian
             + word(
-                REFERENCE_COUPLING / 2, sigma_minus(left), sigma_plus(middle), sigma_plus(right)
+                REFERENCE_COUPLING / 2, sigma_plus(left), sigma_plus(middle), sigma_minus(right)
             ).plus_adjoint()
         )
     for site in range(matter_sites):
