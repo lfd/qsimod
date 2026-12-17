@@ -315,8 +315,8 @@ identified with position $2l$ and link $(l,l+1)$ with position $2l+1$:
 
 $$
 \begin{aligned}
-\hat\sigma^-_l &= \hat P_l \hat a_l \hat P_l, & \hat S^- &= \tfrac{1}{\sqrt 2} \hat P \hat d^2 \hat P, \\
-\hat\sigma^z_l &= \hat P_l \left( 2 \hat a_l^\dagger \hat a_l - 1 \right) \hat P_l, & \hat S^z &= \tfrac12 \hat P \left( \hat d^\dagger \hat d - 1 \right) \hat P
+\hat\sigma^+_l &= \hat P_l \hat a_l \hat P_l, & \hat S^- &= \tfrac{1}{\sqrt 2} \hat P \hat d^2 \hat P, \\
+\hat\sigma^z_l &= \hat P_l \left( 1 - 2 \hat a_l^\dagger \hat a_l \right) \hat P_l, & \hat S^z &= \tfrac12 \hat P \left( \hat d^\dagger \hat d - 1 \right) \hat P
 \end{aligned}
 $$
 
@@ -476,8 +476,8 @@ share one register of $2N - 1$ qubits, in the layout of the optical lattice:
 
 $$
 \begin{aligned}
-\hat\psi_l^\dagger \hat\psi_l &\to \tfrac12 \left( \hat\sigma^z_{2l} + 1 \right), &
-\hat\psi_l \hat\psi_{l+1} &\to \hat\sigma^-_{2l} \hat\sigma^-_{2l+2}, \\
+\hat\psi_l^\dagger \hat\psi_l &\to \tfrac12 \left( 1 - \hat\sigma^z_{2l} \right), &
+\hat\psi_l \hat\psi_{l+1} &\to \hat\sigma^+_{2l} \hat\sigma^+_{2l+2}, \\
 \hat S^\pm_{l,l+1} &\to \hat\sigma^\pm_{2l+1}, &
 \hat S^z_{l,l+1} &\to \tfrac12 \hat\sigma^z_{2l+1}
 \end{aligned}
@@ -521,12 +521,12 @@ via_staggered = to_qubits_from_staggered().apply(staggered)
 **Use case:** [`qubit_register`][qsimod.usecases.schwinger.qubit_register] &nbsp;·&nbsp; **library:** [`k_local_qubit_model`][qsimod.models.intermediate.k_local_qubit_model]
 
 $$
-\hat H_\text{IR4} = \sum_{l=0}^{N-2} \frac{\kappa}{2} \left( \hat\sigma^-_{2l} \hat\sigma^+_{2l+1} \hat\sigma^-_{2l+2} + \text{h.c.} \right)
+\hat H_\text{IR4} = \sum_{l=0}^{N-2} \frac{\kappa}{2} \left( \hat\sigma^+_{2l} \hat\sigma^+_{2l+1} \hat\sigma^+_{2l+2} + \text{h.c.} \right)
   + \sum_{l=0}^{N-1} m \hat n_{2l} - m \lfloor N/2 \rfloor
 $$
 
 Each coupling term acts on three qubits and expands into four mutually commuting Pauli
-products, $\tfrac14 (X_a X_b X_c + X_a Y_b Y_c - Y_a X_b Y_c + Y_a Y_b X_c)$, so its exponential
+products, $\tfrac14 (X_a X_b X_c - X_a Y_b Y_c - Y_a X_b Y_c - Y_a Y_b X_c)$, so its exponential
 factorises exactly into four three-qubit rotations.  Every term commutes with every Gauss
 operator.  The full Hamiltonian is a sum of non-commuting terms, which is why the digital branch
 needs the Trotterisation.  `qubit_register_staggered`, the image of the other branch point, is
@@ -551,7 +551,7 @@ each of which exponentiates exactly into one rotation per Pauli string:
 
 | Layer | Terms | Property |
 |---|---|---|
-| $\hat H_\text{M}$ | `sum_l (m/2) sigma^z_{2l}` | diagonal; exactly exponentiable |
+| $\hat H_\text{M}$ | `-sum_l (m/2) sigma^z_{2l}` | diagonal; exactly exponentiable |
 | $\hat H_\text{even}$ | coupling on even links | pairwise disjoint support |
 | $\hat H_\text{odd}$ | coupling on odd links | pairwise disjoint support |
 

@@ -402,12 +402,12 @@ def as_product_formula(
     raise ArtifactKindError(subject, ArtifactKind.PRODUCT_FORMULA, artifact.kind, artifact.name)
 
 
-#: The single-qubit Pauli matrices in the occupation-ordered basis of
-#: [`qsimod.realise.hilbert`][qsimod.realise.hilbert], with ``Z = diag(-1, +1)``.
+#: The single-qubit Pauli matrices in the basis of
+#: [`qsimod.realise.hilbert`][qsimod.realise.hilbert], with ``Z = diag(+1, -1)``.
 _PAULI_MATRICES: dict[PauliAxis, tuple[tuple[complex, complex], tuple[complex, complex]]] = {
     PauliAxis.X: ((0.0, 1.0), (1.0, 0.0)),
-    PauliAxis.Y: ((0.0, 1.0j), (-1.0j, 0.0)),
-    PauliAxis.Z: ((-1.0, 0.0), (0.0, 1.0)),
+    PauliAxis.Y: ((0.0, -1.0j), (1.0j, 0.0)),
+    PauliAxis.Z: ((1.0, 0.0), (0.0, -1.0)),
 }
 
 

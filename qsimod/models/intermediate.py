@@ -404,9 +404,12 @@ def k_local_qubit_model(
     """The qubit-register form of a quantum-link model, a 3-local Pauli Hamiltonian.
 
     ```
-    H = sum_l (kappa/2) ( sigma^-_{2l} sigma^+_{2l+1} sigma^-_{2l+2} + h.c. )
+    H = sum_l (kappa/2) ( sigma^+_{2l} sigma^+_{2l+1} sigma^+_{2l+2} + h.c. )
       + sum_l m n_{2l} + constant                          (pair convention)
     ```
+
+    with ``n = (1 - sigma^z)/2``, so that ``sigma^+`` annihilates a matter excitation on an
+    even position and raises the electric field ``sigma^z/2`` on an odd one.
 
     ``H_IR4`` of the case study, the Jordan-Wigner image of ``H_IR2``.  Each coupling term
     expands into four mutually commuting Pauli strings; in the hopping convention the
@@ -430,7 +433,7 @@ def k_local_qubit_model(
 
     hamiltonian = OperatorSum()
     for link, left, middle, right in link_triples(matter_sites):
-        first = sigma_minus(left) if pair else sigma_plus(left)
+        first = sigma_plus(left) if pair else sigma_minus(left)
         centre = (
             sigma_minus(middle)
             if convention.link is LinkPattern.ALTERNATING and link % 2 == 1
@@ -439,8 +442,7 @@ def k_local_qubit_model(
         # Jordan-Wigner sign under the alternating-sign convention of qsimod.realise.build.
         sign = 1 if pair else -1
         hamiltonian = (
-            hamiltonian
-            + word(sign * coupling / 2, first, centre, sigma_minus(right)).plus_adjoint()
+            hamiltonian + word(sign * coupling / 2, first, centre, sigma_plus(right)).plus_adjoint()
         )
     hamiltonian = hamiltonian + _mass_and_constant(
         matter_sites, mass, convention.mass, additive_constant

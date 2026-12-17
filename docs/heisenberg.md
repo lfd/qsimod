@@ -136,7 +136,7 @@ transverse term is stored in the ladder basis of [`Algebra.SPIN_HALF`][qsimod.st
 ## `xxz_chain` -> `fermion_chain`: the Jordan-Wigner transformation to spinless fermions
 
 $$
-\hat S^+_j \to \hat c_j^\dagger \prod_{k<j} (1 - 2 \hat n_k), \qquad \hat S^z_j \to \hat n_j - \tfrac12
+\hat S^+_j \to \hat c_j \prod_{k<j} (1 - 2 \hat n_k), \qquad \hat S^z_j \to \tfrac12 - \hat n_j
 $$
 
 **Exactness:** `EXACT`.  The structural type changes from spin-1/2 to fermions on the same $N$

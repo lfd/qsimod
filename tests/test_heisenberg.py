@@ -439,12 +439,10 @@ def test_the_weighted_magnetisation_term_is_a_sector_constant_plus_two_end_field
     total = np.asarray(build_operator(weighted_magnetisation_term(sites, 0.0), space, {}))
     assert float(np.max(np.abs(total))) == 0.0
 
-    magnetisation = np.diag(
-        [sum(occupations) - sites / 2 for occupations in space.configurations()]
-    )
+    magnetisation = np.diag([sites / 2 - sum(indices) for indices in space.configurations()])
     ends = np.diag(
         [
-            configuration[0] + configuration[sites - 1] - 1.0
+            1.0 - configuration[0] - configuration[sites - 1]
             for configuration in space.configurations()
         ]
     )

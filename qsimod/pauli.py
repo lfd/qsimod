@@ -8,9 +8,10 @@ sums is a Pauli sum.  No Hilbert space is constructed.
 The single-qubit conventions are shared with [`qsimod.realise.hilbert`][qsimod.realise.hilbert]:
 
 * the local basis index is the occupation number, ``|0>`` is empty and ``|1>`` is occupied;
-* ``Z = 2n - 1 = diag(-1, +1)``, ``X = [[0,1],[1,0]]``, ``Y = [[0,i],[-i,0]]``;
-* hence ``n = (Z + 1)/2``, ``sigma^+ = |1><0| = (X + iY)/2``, ``sigma^- = (X - iY)/2`` and
-  ``XY = iZ``; the axes are right-handed.
+  ``|0>`` is also the state ``up``, the ``+1`` eigenstate of ``Z``.
+* ``Z = 1 - 2n = diag(+1, -1)``, ``X = [[0,1],[1,0]]``, ``Y = [[0,-i],[i,0]]``;
+* hence ``n = (1 - Z)/2``, ``sigma^+ = |0><1| = (X + iY)/2``,
+  ``sigma^- = (X - iY)/2`` and ``XY = iZ``; the axes are right-handed.
 """
 
 from __future__ import annotations
@@ -345,8 +346,8 @@ _SINGLE_SITE: dict[OpSymbol, tuple[tuple[PauliAxis | None, complex], ...]] = {
     OpSymbol.PAULI_Z: ((PauliAxis.Z, 1.0),),
     OpSymbol.SIGMA_PLUS: ((PauliAxis.X, 0.5), (PauliAxis.Y, 0.5j)),
     OpSymbol.SIGMA_MINUS: ((PauliAxis.X, 0.5), (PauliAxis.Y, -0.5j)),
-    OpSymbol.NUMBER: ((PauliAxis.Z, 0.5), (None, 0.5)),
-    OpSymbol.PARITY: ((PauliAxis.Z, -1.0),),
+    OpSymbol.NUMBER: ((PauliAxis.Z, -0.5), (None, 0.5)),
+    OpSymbol.PARITY: ((PauliAxis.Z, 1.0),),
     # Spin-1/2: S^z = Z/2, S^+- = sigma^+-.
     OpSymbol.SPIN_Z: ((PauliAxis.Z, 0.5),),
     OpSymbol.SPIN_PLUS: ((PauliAxis.X, 0.5), (PauliAxis.Y, 0.5j)),

@@ -44,11 +44,11 @@ def qubits_to_bosons_image(qubit_hamiltonian: OperatorSum, source: HamiltonianMo
     """The bosonic encoding of a qubit-register Hamiltonian, exact on the encoded subspace.
 
     ```
-    matter (n in {0, 1}):  sigma^- -> a              sigma^+ -> a^dag              Z -> 2n - 1
+    matter (n in {0, 1}):  sigma^+ -> a              sigma^- -> a^dag              Z -> 1 - 2n
     link   (n in {0, 2}):  sigma^- -> d^2 / sqrt 2   sigma^+ -> (d^dag)^2 / sqrt 2   Z -> n - 1
     ```
 
-    where ``X = sigma^+ + sigma^-``, ``Y = -i (sigma^+ - sigma^-)`` and ``n = (1 + Z)/2`` on
+    where ``X = sigma^+ + sigma^-``, ``Y = -i (sigma^+ - sigma^-)`` and ``n = (1 - Z)/2`` on
     the qubit side.  The identities hold as ``P B P``.  The map is linear with one factor per
     site and is therefore applied to a sum already in the normal form of the qubit algebra.
     ``source`` determines which register sites are matter sites (fermions) and which are links
@@ -59,19 +59,21 @@ def qubits_to_bosons_image(qubit_hamiltonian: OperatorSum, source: HamiltonianMo
     root_two = sqrt(2)
 
     def raising(site: int) -> OperatorSum:
+        """The image of ``sigma^+``, which raises ``Z``."""
         if site in links:
             return word(1 / root_two, create(site), create(site))
-        return word(1, create(site))
+        return word(1, annihilate(site))
 
     def lowering(site: int) -> OperatorSum:
+        """The image of ``sigma^-``, which lowers ``Z``."""
         if site in links:
             return word(1 / root_two, annihilate(site), annihilate(site))
-        return word(1, annihilate(site))
+        return word(1, create(site))
 
     def pauli_z_image(site: int) -> OperatorSum:
         if site in links:
             return word(1, number(site)) + constant_word(-1)
-        return word(2, number(site)) + constant_word(-1)
+        return constant_word(1) + word(-2, number(site))
 
     def image(operator: SiteOperator) -> OperatorSum:
         site, symbol = operator.site, operator.symbol
@@ -86,7 +88,7 @@ def qubits_to_bosons_image(qubit_hamiltonian: OperatorSum, source: HamiltonianMo
         if symbol is OpSymbol.PAULI_Z:
             return pauli_z_image(site)
         if symbol is OpSymbol.NUMBER:
-            return 0.5 * (constant_word(1) + pauli_z_image(site))
+            return 0.5 * (constant_word(1) - pauli_z_image(site))
         msg = f"{operator} has no bosonic encoding on the {{0,1}} / {{0,2}} subspace"
         raise ValueError(msg)
 
@@ -98,8 +100,8 @@ class HardcoreBosonEncoding(ModelTransformation):
     """The boson encoding of spin-1/2 degrees of freedom by the two lowest bosonic occupations.
 
     ```
-    sigma^-_l = P_l a_l P_l                 S^- = (1/sqrt(2)) P d^2 P
-    sigma^z_l = P_l (2 a^dag_l a_l - 1) P_l  S^z = (1/2) P (d^dag d - 1) P
+    sigma^+_l = P_l a_l P_l                 S^- = (1/sqrt(2)) P d^2 P
+    sigma^z_l = P_l (1 - 2 a^dag_l a_l) P_l  S^z = (1/2) P (d^dag d - 1) P
     ```
 
     Matter positions carry ``n in {0, 1}`` and link positions ``n in {0, 2}``, so a numerical

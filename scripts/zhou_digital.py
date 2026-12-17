@@ -37,6 +37,7 @@ from qsimod.artifact import HamiltonianModel, as_hamiltonian
 from qsimod.pauli import PauliSum
 from qsimod.realise import HilbertSpace, build_operator, evolve_state, expectation
 from qsimod.solving.stepcount import resource_candidates
+from qsimod.structure import Algebra
 from qsimod.transformations import interleaved_layers_of
 from qsimod.trotter import SpectralNormEstimator, as_product_formula
 from qsimod.trotter.bounds import NormEstimator
@@ -151,7 +152,7 @@ class DigitalBench:
             space=space,
             hamiltonian=build_operator(qubits.hamiltonian, space, qubits.environment()),
             observable=build_operator(matter_occupation_observable(matter_sites), space, {}),
-            initial=space.basis_state(canonical_state_configuration(matter_sites)),
+            initial=space.basis_state(canonical_state_configuration(matter_sites, Algebra.QUBIT)),
             estimator=CachedSpectralNormEstimator(
                 SpectralNormEstimator(len(qubits.structure.sites))
             ),

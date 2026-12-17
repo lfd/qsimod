@@ -2,13 +2,14 @@
 
 The following conventions are fixed in this module:
 
-* **Basis ordering.**  The local basis index is the occupation number on every algebra; a boson
-  with cutoff ``n_max`` has ``n_max + 1`` levels.
+* **Basis ordering.**  The local basis index is the occupation number on every algebra that
+  has one; a boson with cutoff ``n_max`` has ``n_max + 1`` levels.  On a spin-1/2 or a qubit,
+  index 0 is the state ``up``, the ``+1`` eigenstate of ``Z``, and index 1 is ``down``.
 * **Tensor-factor order.**  Register site 0 is the leftmost, most significant factor,
   ``index = sum_j config[j] * prod_{k>j} dim[k]``.
-* **Pauli matrices.**  ``Z = 2n - 1 = diag(-1, +1)``, ``X = [[0,1],[1,0]]``,
-  ``Y = [[0,i],[-i,0]]``; hence ``n = (Z+1)/2``, ``sigma^+ = |1><0| = (X+iY)/2`` and
-  ``XY = iZ``.  [`qsimod.pauli`][qsimod.pauli] uses the same conventions.
+* **Pauli matrices.**  ``Z = 1 - 2n = diag(+1, -1)``, ``X = [[0,1],[1,0]]``,
+  ``Y = [[0,-i],[i,0]]``; hence ``n = (1-Z)/2``, ``sigma^+ = |0><1| = (X+iY)/2``, and
+  ``XY = iZ``. [`qsimod.pauli`][qsimod.pauli] uses the same conventions.
 * **Spin-1/2.**  ``S^z = Z/2``; ``S^+-`` coincide with ``sigma^+-``.
 * **Bosons.**  The occupation cutoff is set by a
   [`RealisationRequest`][qsimod.realise.hilbert.RealisationRequest], with default ``n_max = 2``.
@@ -113,29 +114,29 @@ def _fermion_matrix(symbol: OpSymbol) -> Array:
 
 
 def _spin_half_matrix(symbol: OpSymbol) -> Array:
-    """The spin-1/2 operators, with ``S^z = Z/2``, in the occupation-ordered basis."""
+    """The spin-1/2 operators, with ``S^z = Z/2``, in the basis ``(up, down)``."""
     if symbol is OpSymbol.SPIN_Z:
-        return jnp.diag(jnp.asarray([-0.5, 0.5], dtype=COMPLEX_DTYPE))
+        return jnp.diag(jnp.asarray([0.5, -0.5], dtype=COMPLEX_DTYPE))
     if symbol is OpSymbol.SPIN_PLUS:
-        return jnp.asarray([[0.0, 0.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
-    if symbol is OpSymbol.SPIN_MINUS:
         return jnp.asarray([[0.0, 1.0], [0.0, 0.0]], dtype=COMPLEX_DTYPE)
+    if symbol is OpSymbol.SPIN_MINUS:
+        return jnp.asarray([[0.0, 0.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
     msg = f"{symbol.value} is not a spin-1/2 operator"
     raise ValueError(msg)
 
 
 def _qubit_matrix(symbol: OpSymbol) -> Array:
-    """The Pauli and occupation operators of a qubit, in the occupation-ordered basis."""
+    """The Pauli and occupation operators of a qubit; index 0 is ``Z = +1`` and ``n = 0``."""
     if symbol is OpSymbol.PAULI_X:
         return jnp.asarray([[0.0, 1.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
     if symbol is OpSymbol.PAULI_Y:
-        return jnp.asarray([[0.0, 1.0j], [-1.0j, 0.0]], dtype=COMPLEX_DTYPE)
+        return jnp.asarray([[0.0, -1.0j], [1.0j, 0.0]], dtype=COMPLEX_DTYPE)
     if symbol is OpSymbol.PAULI_Z:
-        return jnp.diag(jnp.asarray([-1.0, 1.0], dtype=COMPLEX_DTYPE))
+        return jnp.diag(jnp.asarray([1.0, -1.0], dtype=COMPLEX_DTYPE))
     if symbol is OpSymbol.SIGMA_PLUS:
-        return jnp.asarray([[0.0, 0.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
-    if symbol is OpSymbol.SIGMA_MINUS:
         return jnp.asarray([[0.0, 1.0], [0.0, 0.0]], dtype=COMPLEX_DTYPE)
+    if symbol is OpSymbol.SIGMA_MINUS:
+        return jnp.asarray([[0.0, 0.0], [1.0, 0.0]], dtype=COMPLEX_DTYPE)
     if symbol is OpSymbol.NUMBER:
         return jnp.diag(jnp.asarray([0.0, 1.0], dtype=COMPLEX_DTYPE))
     if symbol is OpSymbol.PARITY:

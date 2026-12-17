@@ -95,8 +95,8 @@ def jordan_wigner_ladder(
     The convention is that of [`qsimod.realise.build`][qsimod.realise.build]: the plain
     Jordan-Wigner transformation with alternating minus signs, the string running over the
     sites with a strictly smaller position.  ``ladder`` is the two-level operator that
-    represents ``psi`` or ``psi^dag`` in the target algebra, that is ``sigma^-+`` on a qubit,
-    or, in the inverse direction, ``c`` or ``c^dag`` representing a spin ``S^-+``.
+    represents ``psi`` or ``psi^dag`` in the target algebra, that is ``sigma^+-`` on a qubit,
+    or, in the inverse direction, ``c`` or ``c^dag`` representing a spin ``S^+-``.
     """
     return product(parity_string(string_sites), word((-1) ** position, ladder))
 
@@ -114,12 +114,13 @@ def fermions_to_qubits_image(source: HamiltonianModel) -> OperatorSum:
     """The Jordan-Wigner image of a fermion/spin-1/2 model on a qubit register.
 
     ```
-    psi_l -> (-1)**p prod_{q<p} (1 - 2 n_q) sigma^-_l      n_l -> n_l
+    psi_l -> (-1)**p prod_{q<p} (1 - 2 n_q) sigma^+_l      n_l -> n_l
     S^+- -> sigma^+-                                        S^z -> Z / 2
     ```
 
     where ``p`` is the position of the fermionic site ``l`` in ascending site order.  The
-    register positions are unchanged.
+    register positions are unchanged, and so is every basis index: an empty site is the qubit
+    state ``up``, on which ``n = (1 - Z)/2`` vanishes.
     """
     fermions = _matter_sites_of(source)
     position_of = {site: index for index, site in enumerate(fermions)}
@@ -127,7 +128,7 @@ def fermions_to_qubits_image(source: HamiltonianModel) -> OperatorSum:
     def image(operator: SiteOperator) -> OperatorSum:
         site, symbol = operator.site, operator.symbol
         if site in position_of and symbol in {OpSymbol.CREATE, OpSymbol.ANNIHILATE}:
-            ladder = sigma_plus(site) if symbol is OpSymbol.CREATE else sigma_minus(site)
+            ladder = sigma_minus(site) if symbol is OpSymbol.CREATE else sigma_plus(site)
             return jordan_wigner_ladder(position_of[site], fermions[: position_of[site]], ladder)
         if symbol is OpSymbol.SPIN_Z:
             return word(0.5, pauli_z(site))
@@ -258,8 +259,8 @@ class JordanWignerToQubits(ModelTransformation):
     """The Jordan-Wigner transformation of the matter fermions of a quantum-link model to qubits.
 
     ```
-    psi^dag_l psi_l  ->  (sigma^z_{2l} + 1) / 2      S^+-_{l,l+1}  ->  sigma^+-_{2l+1}
-    psi_l psi_{l+1}  ->  sigma^-_{2l} sigma^-_{2l+2}  S^z_{l,l+1}   ->  sigma^z_{2l+1} / 2
+    psi^dag_l psi_l  ->  (1 - sigma^z_{2l}) / 2      S^+-_{l,l+1}  ->  sigma^+-_{2l+1}
+    psi_l psi_{l+1}  ->  sigma^+_{2l} sigma^+_{2l+2}  S^z_{l,l+1}   ->  sigma^z_{2l+1} / 2
     ```
 
     Exact.  The Jordan-Wigner string runs over the matter sites only and the coupling joins
@@ -346,7 +347,7 @@ class JordanWignerToFermions(ModelTransformation):
     """The Jordan-Wigner transformation of a spin-1/2 chain to spinless fermions.
 
     ```
-    S^+_j -> c^dag_j prod_{k<j} (1 - 2 n_k)        S^z_j -> n_j - 1/2
+    S^+_j -> c_j prod_{k<j} (1 - 2 n_k)        S^z_j -> 1/2 - n_j
     ```
 
     The transformation is exact.  The transverse term becomes a hopping term, and the ``ZZ``
@@ -364,7 +365,7 @@ class JordanWignerToFermions(ModelTransformation):
         """The source spin chain rewritten in fermions, on the same sites.
 
         ```
-        S^+_j -> (-1)**j prod_{k<j} (1 - 2 n_k) c^dag_j      S^z_j -> n_j - 1/2
+        S^+_j -> (-1)**j prod_{k<j} (1 - 2 n_k) c_j      S^z_j -> 1/2 - n_j
         ```
 
         The map is the inverse of the Jordan-Wigner convention of
@@ -376,9 +377,9 @@ class JordanWignerToFermions(ModelTransformation):
         def image(operator: SiteOperator) -> OperatorSum:
             site, symbol = operator.site, operator.symbol
             if symbol is OpSymbol.SPIN_Z:
-                return word(1, number(site)) + constant_word(-0.5)
+                return constant_word(0.5) + word(-1, number(site))
             if symbol in {OpSymbol.SPIN_PLUS, OpSymbol.SPIN_MINUS}:
-                ladder = create(site) if symbol is OpSymbol.SPIN_PLUS else annihilate(site)
+                ladder = annihilate(site) if symbol is OpSymbol.SPIN_PLUS else create(site)
                 return jordan_wigner_ladder(position_of[site], sites[: position_of[site]], ladder)
             return word(1, operator)
 
