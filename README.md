@@ -139,6 +139,10 @@ the chain from `ising_magnet` an **Ising chain**
 ---
 
 ## Install
+First, clone the repository including the submodule(s):
+```sh
+git clone --recurse-submodules <repo-link>
+```
 
 The project uses [uv](https://docs.astral.sh/uv/) for the environment, and
 [ruff](https://docs.astral.sh/ruff/), [ty](https://docs.astral.sh/ty/) and

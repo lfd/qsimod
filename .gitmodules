@@ -1,0 +1,3 @@
+[submodule "qsimod/realise/tensor_networks/TimeEvoTN"]
+	path = qsimod/realise/tensor_networks/TimeEvoTN
+	url = gitlab@git.lfdr.de:lfd/dissemination/ma/2027_preissner_florian/timeevotn.git
